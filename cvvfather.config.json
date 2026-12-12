@@ -1,0 +1,71 @@
+{
+  "site": {
+    "name": "cvvFather",
+    "baseUrl": "https://cvvfather.top",
+    "host": "cvvfather.top",
+    "apiPrefix": "/api"
+  },
+  "ui": {
+    "theme": "light-only",
+    "locale": "en_US",
+    "currency": "usdt"
+  },
+  "enums": {
+    "themes": ["light-only", "dark-only"],
+    "locales": ["en_US", "zh_CN", "ru_RU"],
+    "currencies": ["btc", "ltc", "usdt"]
+  },
+  "signing": {
+    "canonicalLive": {
+      "fields": ["method", "host", "path", "query", "timestamp", "nonce", "bodySha256", "accessKey", "secModVer"],
+      "pathRule": "urlPrefix '/api' stripped before signing (We()); e.g. canonical path for /api/index/token is /index/token",
+      "queryRule": "GET: sorted, encodeURIComponent params (incl. _t cache-buster); POST/PUT: raw query after '?' or empty",
+      "source": "live /js/index.598dd13e.js Pt()/nt() fallback and dynamic security module v1 buildCanonical (identical)"
+    },
+    "canonicalTask": {
+      "fields": ["method", "host", "path", "query", "bodySha256", "accessKey", "signKey", "secModVer", "deviceId", "requestId"],
+      "note": "Original task-spec canonical. Kept ONLY as the deterministic unit-test vector (check 4). NOT used on the wire: live server expects the 9-field live canonical above."
+    },
+    "deviceProofCanonical": {
+      "fields": ["method", "host", "path", "query", "timestamp", "nonce", "bodySha256", "accessKey", "secModVer", "deviceId", "requestId"],
+      "note": "nt() in bundle; ECDSA P-256/SHA-256 over this string, raw r||s, base64url. Sent only on authenticated (token-bearing) signed requests."
+    },
+    "signature": "base64url(HMAC-SHA256(canonicalLive, signKey)), '=' stripped, 43 chars",
+    "headersSigned": ["X-Access-Key", "X-Timestamp", "X-Nonce", "X-Body-SHA256", "X-Signature", "X-Request-Id", "X-Device-Id", "X-Sign-Host", "X-Sec-Mod-Ver"],
+    "headersSignedAuthedExtra": ["X-Device-Proof-Signature", "X-Device-Proof-Version"],
+    "headersPayloadEnc": ["X-Payload-Enc", "X-Payload-Iv"],
+    "headersRisk": ["X-Client-Risk-Flags", "X-Client-Env-Score"],
+    "deviceProofVersion": "p256-v1",
+    "payloadEncVersion": "v2",
+    "payloadKeyMaterial": "HMAC-SHA256(signKey, nonce + '\\n' + timestamp + '\\n' + path)",
+    "payloadKeyMaterialResponse": "HMAC-SHA256(signKey, nonce + '\\n' + timestamp + '\\n' + path + '\\nresp')",
+    "bodySha256Over": "encrypted body for POST/PUT/PATCH with non-empty body; empty/raw body otherwise",
+    "nonce": "sha256(Date.now + '-' + floor(performance.now*1000) + '-' + counter++ + '-' + randomBase64Url(12)) hex, first 24 chars",
+    "requestId": "rid_ + randomBase64Url(12); refresh-sign-key uses rid_ + randomBase64Url(18)",
+    "timestamp": "String(Date.now() + clockSkew); skew from server Date header, ignored if |skew| > 600000ms"
+  },
+  "bootstrap": {
+    "securityManifest": "GET /api/auth/security-js-manifest (unsigned, X-Device-Id only) -> {enabled, version, moduleUrl, expireAt, moduleSha256, moduleSigRequired, moduleSig, moduleSigAlgo, moduleSigPubKeyPem}",
+    "securityModule": "GET moduleUrl; verify sha256 hex == moduleSha256 and RSASSA-PKCS1-v1_5/SHA-256 signature (moduleSig, base64url) with moduleSigPubKeyPem; execute -> window.__SECURITY_JS_RUNTIME__.v2 {buildCanonical, signCanonical, encryptPayloadV2, decryptPayloadV2}; secModVer = manifest version",
+    "guestSignKey": "POST /api/auth/guest-sign-key {deviceId} (X-Device-Id header) -> {accessKey, signKey, expireAt}; no botProof, no secModVer/deviceId in response",
+    "refreshSignKey": "POST /api/auth/refresh-sign-key {accessKey?} with x-ygy-token, X-Device-Id, X-Request-Id -> {accessKey, signKey, expireAt}",
+    "deviceProofRegister": "POST /api/auth/device-proof/register {deviceId, publicKey} signed with AUThed keys + encrypted; canonical path /auth/device-proof/register; publicKey = base64url(SPKI DER); response may be v2-encrypted {registered:true}",
+    "botChallenge": "POST /api/index/bot-challenge {action, account, deviceId} SIGNED+ENCRYPTED (guest keys) -> {challenge}; challenge solved client-side (altcha), payload submitted as botProof. NOT a GET; needs sign keys first.",
+    "login": "POST /api/userInfo/doLogin {loginName, password, ggAuthCode, botProof} signed+encrypted -> {token}; then refresh-sign-key for authed keys, then device-proof/register"
+  },
+  "endpoints": {
+    "token": { "method": "POST", "path": "/api/index/token", "signed": true, "body": {} },
+    "newsAndRules": { "method": "POST", "path": "/api/index/newsAndRules", "signed": true, "body": {} },
+    "footer": { "method": "GET", "path": "/api/indexCommunity/footer", "signed": false, "token": false },
+    "community": { "method": "GET", "path": "/api/indexCommunity/get", "signed": true },
+    "userInfo": { "method": "GET", "path": "/api/userInfo/getUserInfo", "signed": true, "token": true },
+    "catalogQueryNew": { "method": "POST", "path": "/api/bff/cardInfoDb/queryNew", "signed": true, "body": {} },
+    "walletAddress": { "method": "POST", "path": "/api/bff/userWallet/getMyWalletAddress", "signed": true, "token": true, "body": {} },
+    "routeManifestPublic": { "method": "GET", "path": "/api/pageRoutes/public/manifest", "signed": false, "token": false }
+  },
+  "limits": {
+    "minDelayMs": 400,
+    "maxDelayMs": 800,
+    "maxLiveCallsPerRun": 30
+  }
+}

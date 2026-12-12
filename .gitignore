@@ -1,0 +1,7 @@
+node_modules/
+.env
+.device-key.json
+reports/index.js
+reports/vendors.js
+reports/secmodule.js
+reports/last-canonical.txt

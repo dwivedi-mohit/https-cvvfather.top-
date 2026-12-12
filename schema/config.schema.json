@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvvfather.config.schema.json",
+  "title": "cvvFather client config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["site", "ui", "enums", "signing", "bootstrap", "endpoints", "limits"],
+  "properties": {
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "baseUrl", "host", "apiPrefix"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "baseUrl": { "type": "string", "format": "uri" },
+        "host": { "type": "string", "minLength": 1 },
+        "apiPrefix": { "type": "string", "pattern": "^/[^/]" }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theme", "locale", "currency"],
+      "properties": {
+        "theme": { "type": "string" },
+        "locale": { "type": "string" },
+        "currency": { "type": "string" }
+      }
+    },
+    "enums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["themes", "locales", "currencies"],
+      "properties": {
+        "themes": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "locales": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "currencies": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalLive", "canonicalTask", "deviceProofCanonical", "signature", "headersSigned", "deviceProofVersion", "payloadEncVersion", "payloadKeyMaterial", "payloadKeyMaterialResponse", "bodySha256Over", "nonce", "requestId", "timestamp"],
+      "properties": {
+        "canonicalLive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields", "pathRule", "queryRule", "source"],
+          "properties": {
+            "fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "pathRule": { "type": "string" },
+            "queryRule": { "type": "string" },
+            "source": { "type": "string" }
+          }
+        },
+        "canonicalTask": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields", "note"],
+          "properties": {
+            "fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "note": { "type": "string" }
+          }
+        },
+        "deviceProofCanonical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields", "note"],
+          "properties": {
+            "fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "note": { "type": "string" }
+          }
+        },
+        "signature": { "type": "string" },
+        "headersSigned": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "headersSignedAuthedExtra": { "type": "array", "items": { "type": "string" } },
+        "headersPayloadEnc": { "type": "array", "items": { "type": "string" } },
+        "headersRisk": { "type": "array", "items": { "type": "string" } },
+        "deviceProofVersion": { "type": "string" },
+        "payloadEncVersion": { "type": "string" },
+        "payloadKeyMaterial": { "type": "string" },
+        "payloadKeyMaterialResponse": { "type": "string" },
+        "bodySha256Over": { "type": "string" },
+        "nonce": { "type": "string" },
+        "requestId": { "type": "string" },
+        "timestamp": { "type": "string" }
+      }
+    },
+    "bootstrap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["securityManifest", "securityModule", "guestSignKey", "refreshSignKey", "deviceProofRegister", "botChallenge", "login"],
+      "properties": {
+        "securityManifest": { "type": "string" },
+        "securityModule": { "type": "string" },
+        "guestSignKey": { "type": "string" },
+        "refreshSignKey": { "type": "string" },
+        "deviceProofRegister": { "type": "string" },
+        "botChallenge": { "type": "string" },
+        "login": { "type": "string" }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "newsAndRules", "footer", "community", "userInfo", "catalogQueryNew", "walletAddress", "routeManifestPublic"],
+      "properties": {
+        "token": { "$ref": "#/$defs/endpoint" },
+        "newsAndRules": { "$ref": "#/$defs/endpoint" },
+        "footer": { "$ref": "#/$defs/endpoint" },
+        "community": { "$ref": "#/$defs/endpoint" },
+        "userInfo": { "$ref": "#/$defs/endpoint" },
+        "catalogQueryNew": { "$ref": "#/$defs/endpoint" },
+        "walletAddress": { "$ref": "#/$defs/endpoint" },
+        "routeManifestPublic": { "$ref": "#/$defs/endpoint" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minDelayMs", "maxDelayMs", "maxLiveCallsPerRun"],
+      "properties": {
+        "minDelayMs": { "type": "integer", "minimum": 0 },
+        "maxDelayMs": { "type": "integer", "minimum": 0 },
+        "maxLiveCallsPerRun": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path", "signed"],
+      "properties": {
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+        "path": { "type": "string", "pattern": "^/api/" },
+        "signed": { "type": "boolean" },
+        "token": { "type": "boolean" },
+        "body": { "type": "object" }
+      }
+    }
+  }
+}
